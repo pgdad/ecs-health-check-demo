@@ -1,37 +1,71 @@
 package com.demo.ecshealthcheck.health;
 
+import com.demo.ecshealthcheck.config.AppConfigProperties;
+import com.demo.ecshealthcheck.service.EcsMetadataService;
 import org.springframework.boot.actuate.health.Health;
 import org.springframework.boot.actuate.health.HealthIndicator;
 import org.springframework.stereotype.Component;
 
+import java.util.Random;
+
 /**
  * Custom health indicator for readiness probe.
  * Indicates if the application is ready to serve traffic.
+ * Configuration is dynamically loaded from AWS AppConfig and can be AZ-specific.
  */
 @Component("readinessProbe")
 public class CustomReadinessHealthIndicator implements HealthIndicator {
 
-    private boolean ready = true;
+    private final AppConfigProperties appConfigProperties;
+    private final EcsMetadataService ecsMetadataService;
+    private final Random random = new Random();
+
+    public CustomReadinessHealthIndicator(AppConfigProperties appConfigProperties,
+                                         EcsMetadataService ecsMetadataService) {
+        this.appConfigProperties = appConfigProperties;
+        this.ecsMetadataService = ecsMetadataService;
+    }
 
     @Override
     public Health health() {
-        if (ready) {
-            return Health.up()
-                    .withDetail("ready", true)
-                    .build();
-        } else {
+        // Apply configured response delay if any
+        if (appConfigProperties.getResponseDelay() > 0) {
+            try {
+                Thread.sleep(appConfigProperties.getResponseDelay());
+            } catch (InterruptedException e) {
+                Thread.currentThread().interrupt();
+            }
+        }
+
+        // Check if readiness is enabled in AppConfig
+        if (!appConfigProperties.isReadinessEnabled()) {
             return Health.down()
                     .withDetail("ready", false)
-                    .withDetail("reason", "Readiness check failed")
+                    .withDetail("reason", "Readiness check disabled via AppConfig")
+                    .withDetail("availabilityZone", ecsMetadataService.getAvailabilityZone())
+                    .withDetail("configurationSource", appConfigProperties.getConfigurationSource())
                     .build();
         }
-    }
 
-    public void setReady(boolean ready) {
-        this.ready = ready;
-    }
+        // Simulate random failures if configured
+        if (appConfigProperties.isSimulateFailure() &&
+            random.nextDouble() < appConfigProperties.getFailureRate()) {
+            return Health.down()
+                    .withDetail("ready", false)
+                    .withDetail("reason", "Simulated failure")
+                    .withDetail("failureRate", appConfigProperties.getFailureRate())
+                    .withDetail("availabilityZone", ecsMetadataService.getAvailabilityZone())
+                    .withDetail("configurationSource", appConfigProperties.getConfigurationSource())
+                    .build();
+        }
 
-    public boolean isReady() {
-        return ready;
+        // Normal healthy response
+        return Health.up()
+                .withDetail("ready", true)
+                .withDetail("availabilityZone", ecsMetadataService.getAvailabilityZone())
+                .withDetail("configurationSource", appConfigProperties.getConfigurationSource())
+                .withDetail("cluster", ecsMetadataService.getCluster())
+                .withDetail("taskId", ecsMetadataService.getTaskId())
+                .build();
     }
 }

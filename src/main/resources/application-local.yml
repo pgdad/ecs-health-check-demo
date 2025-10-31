@@ -1,0 +1,35 @@
+# Local development profile configuration
+# Use this profile when running the application locally without ECS and AppConfig Agent
+
+spring:
+  application:
+    name: ecs-health-check-demo-local
+
+# Override AppConfig settings for local development
+appconfig:
+  agent:
+    url: http://localhost:2772
+  application: ecs-health-check-demo-local
+  environment: development
+  configuration: health-config-local
+
+# Local development health settings
+health:
+  keepaliveEnabled: true
+  readinessEnabled: true
+  databaseHealthEnabled: true
+  externalServiceHealthEnabled: true
+  simulateFailure: false
+  failureRate: 0.0
+  responseDelay: 0
+  configurationSource: local
+  availabilityZone: local
+
+# More verbose logging for local development
+logging:
+  level:
+    root: INFO
+    com.demo.ecshealthcheck: TRACE
+    org.springframework.cloud: DEBUG
+  pattern:
+    console: "%d{yyyy-MM-dd HH:mm:ss} [%thread] %-5level %logger{36} - %msg%n"

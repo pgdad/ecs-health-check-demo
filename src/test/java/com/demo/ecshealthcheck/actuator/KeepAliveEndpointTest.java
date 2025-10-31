@@ -1,21 +1,43 @@
 package com.demo.ecshealthcheck.actuator;
 
+import com.demo.ecshealthcheck.config.AppConfigProperties;
+import com.demo.ecshealthcheck.service.EcsMetadataService;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.Mock;
+import org.mockito.junit.jupiter.MockitoExtension;
 
 import java.util.Map;
 
 import static org.junit.jupiter.api.Assertions.*;
+import static org.mockito.Mockito.*;
 
 @DisplayName("KeepAlive Endpoint Tests")
+@ExtendWith(MockitoExtension.class)
 class KeepAliveEndpointTest {
 
     private KeepAliveEndpoint keepAliveEndpoint;
 
+    @Mock
+    private AppConfigProperties appConfigProperties;
+
+    @Mock
+    private EcsMetadataService ecsMetadataService;
+
     @BeforeEach
     void setUp() {
-        keepAliveEndpoint = new KeepAliveEndpoint();
+        // Setup default mock behavior
+        when(appConfigProperties.isKeepaliveEnabled()).thenReturn(true);
+        when(appConfigProperties.isSimulateFailure()).thenReturn(false);
+        when(appConfigProperties.getResponseDelay()).thenReturn(0);
+        when(appConfigProperties.getConfigurationSource()).thenReturn("test");
+        when(ecsMetadataService.getAvailabilityZone()).thenReturn("us-east-1a");
+        when(ecsMetadataService.getCluster()).thenReturn("test-cluster");
+        when(ecsMetadataService.getTaskId()).thenReturn("task-123");
+
+        keepAliveEndpoint = new KeepAliveEndpoint(appConfigProperties, ecsMetadataService);
     }
 
     @Test
@@ -43,9 +65,13 @@ class KeepAliveEndpointTest {
         assertTrue(details.containsKey("uptime"));
         assertTrue(details.containsKey("timestamp"));
         assertTrue(details.containsKey("enabled"));
+        assertTrue(details.containsKey("availabilityZone"));
+        assertTrue(details.containsKey("configurationSource"));
         assertNotNull(details.get("uptime"));
         assertNotNull(details.get("timestamp"));
         assertTrue((Boolean) details.get("enabled"));
+        assertEquals("us-east-1a", details.get("availabilityZone"));
+        assertEquals("test", details.get("configurationSource"));
     }
 
     @Test
