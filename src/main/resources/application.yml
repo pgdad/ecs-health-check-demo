@@ -1,0 +1,54 @@
+spring:
+  application:
+    name: ecs-health-check-demo
+  main:
+    banner-mode: console
+
+server:
+  port: 8080
+  shutdown: graceful
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics,env,keepalive
+      base-path: /actuator
+  endpoint:
+    health:
+      show-details: always
+      show-components: always
+      probes:
+        enabled: true
+      group:
+        liveness:
+          include: livenessProbe
+          show-details: always
+        readiness:
+          include: readinessProbe
+          show-details: always
+  health:
+    livenessstate:
+      enabled: true
+    readinessstate:
+      enabled: true
+  info:
+    env:
+      enabled: true
+    java:
+      enabled: true
+    os:
+      enabled: true
+
+# Application info
+app:
+  version: 1.0.0
+  build-timestamp: 2025-10-31T18:00:00Z
+
+# Logging configuration
+logging:
+  level:
+    root: INFO
+    com.demo.ecshealthcheck: DEBUG
+  pattern:
+    console: "%d{yyyy-MM-dd HH:mm:ss} - %logger{36} - %msg%n"

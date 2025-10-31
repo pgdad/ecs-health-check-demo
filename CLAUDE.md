@@ -1,0 +1,2 @@
+- use terraform for all AWS infrastructure provisioning
+- for AWS credentials, use AWS_PROFILE=adfs and AWS_REGION=us-east-1
