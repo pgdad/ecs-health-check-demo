@@ -60,11 +60,12 @@ public class SimulatedExternalServiceHealthIndicator implements HealthIndicator 
         }
 
         // Normal healthy response
-        return Health.up()
+        Health.Builder builder = Health.up()
                 .withDetail("externalService", "available")
                 .withDetail("responseTime", "50ms")
                 .withDetail("availabilityZone", ecsMetadataService.getAvailabilityZone())
-                .withDetail("configurationSource", appConfigProperties.getConfigurationSource())
-                .build();
+                .withDetail("configurationSource", appConfigProperties.getConfigurationSource());
+
+        return builder.build();
     }
 }

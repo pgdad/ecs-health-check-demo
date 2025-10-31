@@ -74,8 +74,14 @@ public class KeepAliveEndpoint {
         details.put("timestamp", Instant.now().toString());
         details.put("availabilityZone", ecsMetadataService.getAvailabilityZone());
         details.put("configurationSource", appConfigProperties.getConfigurationSource());
-        details.put("cluster", ecsMetadataService.getCluster());
-        details.put("taskId", ecsMetadataService.getTaskId());
+
+        // Add optional ECS metadata if available
+        if (ecsMetadataService.getCluster() != null) {
+            details.put("cluster", ecsMetadataService.getCluster());
+        }
+        if (ecsMetadataService.getTaskId() != null) {
+            details.put("taskId", ecsMetadataService.getTaskId());
+        }
 
         response.put("details", details);
         return response;

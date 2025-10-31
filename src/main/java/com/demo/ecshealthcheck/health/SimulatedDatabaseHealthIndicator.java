@@ -60,11 +60,12 @@ public class SimulatedDatabaseHealthIndicator implements HealthIndicator {
         }
 
         // Normal healthy response
-        return Health.up()
+        Health.Builder builder = Health.up()
                 .withDetail("database", "connected")
                 .withDetail("connectionPool", "active")
                 .withDetail("availabilityZone", ecsMetadataService.getAvailabilityZone())
-                .withDetail("configurationSource", appConfigProperties.getConfigurationSource())
-                .build();
+                .withDetail("configurationSource", appConfigProperties.getConfigurationSource());
+
+        return builder.build();
     }
 }

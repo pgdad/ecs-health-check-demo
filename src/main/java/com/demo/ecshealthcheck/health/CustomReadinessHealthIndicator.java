@@ -60,12 +60,19 @@ public class CustomReadinessHealthIndicator implements HealthIndicator {
         }
 
         // Normal healthy response
-        return Health.up()
+        Health.Builder builder = Health.up()
                 .withDetail("ready", true)
                 .withDetail("availabilityZone", ecsMetadataService.getAvailabilityZone())
-                .withDetail("configurationSource", appConfigProperties.getConfigurationSource())
-                .withDetail("cluster", ecsMetadataService.getCluster())
-                .withDetail("taskId", ecsMetadataService.getTaskId())
-                .build();
+                .withDetail("configurationSource", appConfigProperties.getConfigurationSource());
+
+        // Add optional ECS metadata if available
+        if (ecsMetadataService.getCluster() != null) {
+            builder.withDetail("cluster", ecsMetadataService.getCluster());
+        }
+        if (ecsMetadataService.getTaskId() != null) {
+            builder.withDetail("taskId", ecsMetadataService.getTaskId());
+        }
+
+        return builder.build();
     }
 }
