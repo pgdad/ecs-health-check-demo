@@ -81,3 +81,15 @@ variable "response_time_threshold" {
   type        = number
   default     = 2.0
 }
+
+variable "nlb_max_active_flows" {
+  description = "Maximum number of active flows before triggering alarm"
+  type        = number
+  default     = 10000
+}
+
+variable "nlb_min_processed_bytes" {
+  description = "Minimum processed bytes over 5 minutes before triggering alarm"
+  type        = number
+  default     = 1000
+}

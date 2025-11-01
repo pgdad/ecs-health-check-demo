@@ -100,3 +100,23 @@ output "alarm_arns" {
     target_5xx_errors      = aws_cloudwatch_metric_alarm.target_5xx_errors.arn
   }
 }
+
+output "nlb_alarm_arns" {
+  description = "ARNs of NLB CloudWatch alarms"
+  value = {
+    unhealthy_target_count    = aws_cloudwatch_metric_alarm.nlb_unhealthy_target_count.arn
+    healthy_target_count_low  = aws_cloudwatch_metric_alarm.nlb_healthy_target_count_low.arn
+    active_flow_count_high    = aws_cloudwatch_metric_alarm.nlb_active_flow_count_high.arn
+    processed_bytes_low       = aws_cloudwatch_metric_alarm.nlb_processed_bytes_low.arn
+  }
+}
+
+output "nlb_dashboard_name" {
+  description = "Name of the NLB CloudWatch dashboard"
+  value       = aws_cloudwatch_dashboard.nlb_monitoring.dashboard_name
+}
+
+output "nlb_dashboard_url" {
+  description = "URL to view the NLB CloudWatch dashboard"
+  value       = "https://console.aws.amazon.com/cloudwatch/home?region=${var.aws_region}#dashboards:name=${aws_cloudwatch_dashboard.nlb_monitoring.dashboard_name}"
+}
