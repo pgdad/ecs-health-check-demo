@@ -1,0 +1,10 @@
+target/
+.git/
+.gitignore
+*.md
+terraform/
+scripts/
+.idea/
+*.iml
+.vscode/
+*.log

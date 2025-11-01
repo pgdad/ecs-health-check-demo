@@ -1,0 +1,76 @@
+output "vpc_id" {
+  description = "ID of the VPC"
+  value       = data.aws_vpc.default.id
+}
+
+output "subnet_ids" {
+  description = "IDs of the subnets"
+  value       = data.aws_subnets.default.ids
+}
+
+output "ecr_repository_url" {
+  description = "URL of the ECR repository"
+  value       = aws_ecr_repository.app.repository_url
+}
+
+output "nlb_dns_name" {
+  description = "DNS name of the Network Load Balancer"
+  value       = aws_lb.nlb.dns_name
+}
+
+output "nlb_url" {
+  description = "URL of the Network Load Balancer"
+  value       = "http://${aws_lb.nlb.dns_name}"
+}
+
+output "alb_dns_name" {
+  description = "DNS name of the Application Load Balancer"
+  value       = aws_lb.alb.dns_name
+}
+
+output "alb_url" {
+  description = "URL of the Application Load Balancer"
+  value       = "http://${aws_lb.alb.dns_name}"
+}
+
+output "ecs_cluster_name" {
+  description = "Name of the ECS cluster"
+  value       = aws_ecs_cluster.main.name
+}
+
+output "ecs_service_name" {
+  description = "Name of the ECS service"
+  value       = aws_ecs_service.app.name
+}
+
+output "appconfig_application_id" {
+  description = "ID of the AppConfig application"
+  value       = aws_appconfig_application.main.id
+}
+
+output "appconfig_environment_id" {
+  description = "ID of the AppConfig environment"
+  value       = aws_appconfig_environment.production.environment_id
+}
+
+output "appconfig_configuration_profile_id" {
+  description = "ID of the AppConfig configuration profile"
+  value       = aws_appconfig_configuration_profile.health_config.configuration_profile_id
+}
+
+output "cloudwatch_log_group" {
+  description = "Name of the CloudWatch log group"
+  value       = aws_cloudwatch_log_group.app.name
+}
+
+output "test_commands" {
+  description = "Commands to test the application"
+  value = {
+    nlb_keepalive    = "curl http://${aws_lb.nlb.dns_name}/actuator/keepalive"
+    nlb_health       = "curl http://${aws_lb.nlb.dns_name}/actuator/health"
+    nlb_scenarios    = "curl http://${aws_lb.nlb.dns_name}/api/control/scenarios"
+    alb_keepalive    = "curl http://${aws_lb.alb.dns_name}/actuator/keepalive"
+    alb_health       = "curl http://${aws_lb.alb.dns_name}/actuator/health"
+    view_logs        = "aws logs tail /ecs/${var.project_name} --follow --region ${var.aws_region}"
+  }
+}
