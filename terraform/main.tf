@@ -359,6 +359,10 @@ resource "aws_lb_target_group_attachment" "nlb_to_alb" {
   target_group_arn = aws_lb_target_group.nlb_alb.arn
   target_id        = aws_lb.alb.arn
   port             = 80
+
+  depends_on = [
+    aws_lb_listener.http
+  ]
 }
 
 resource "aws_lb_listener" "nlb_http" {
@@ -591,12 +595,6 @@ resource "aws_ecs_service" "app" {
     target_group_arn = aws_lb_target_group.app.arn
     container_name   = "app"
     container_port   = var.container_port
-  }
-
-  # Spread tasks across availability zones
-  ordered_placement_strategy {
-    type  = "spread"
-    field = "attribute:ecs.availability-zone"
   }
 
   health_check_grace_period_seconds = 60
