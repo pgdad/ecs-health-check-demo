@@ -74,3 +74,29 @@ output "test_commands" {
     view_logs        = "aws logs tail /ecs/${var.project_name} --follow --region ${var.aws_region}"
   }
 }
+
+output "sns_topic_arn" {
+  description = "ARN of the SNS topic for CloudWatch alarms"
+  value       = aws_sns_topic.alb_alarms.arn
+}
+
+output "cloudwatch_dashboard_name" {
+  description = "Name of the CloudWatch dashboard"
+  value       = aws_cloudwatch_dashboard.alb_monitoring.dashboard_name
+}
+
+output "cloudwatch_dashboard_url" {
+  description = "URL to view the CloudWatch dashboard"
+  value       = "https://console.aws.amazon.com/cloudwatch/home?region=${var.aws_region}#dashboards:name=${aws_cloudwatch_dashboard.alb_monitoring.dashboard_name}"
+}
+
+output "alarm_arns" {
+  description = "ARNs of CloudWatch alarms"
+  value = {
+    healthy_percentage_low = aws_cloudwatch_metric_alarm.healthy_target_percentage_low.arn
+    unhealthy_count_high   = aws_cloudwatch_metric_alarm.unhealthy_host_count_high.arn
+    healthy_count_low      = aws_cloudwatch_metric_alarm.healthy_host_count_low.arn
+    response_time_high     = aws_cloudwatch_metric_alarm.target_response_time_high.arn
+    target_5xx_errors      = aws_cloudwatch_metric_alarm.target_5xx_errors.arn
+  }
+}

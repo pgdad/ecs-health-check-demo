@@ -69,3 +69,15 @@ variable "appconfig_agent_memory" {
   type        = number
   default     = 512
 }
+
+variable "min_healthy_targets" {
+  description = "Minimum number of healthy targets required"
+  type        = number
+  default     = 2
+}
+
+variable "response_time_threshold" {
+  description = "Maximum acceptable target response time in seconds"
+  type        = number
+  default     = 2.0
+}
