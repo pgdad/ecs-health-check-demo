@@ -202,13 +202,13 @@ resource "aws_security_group" "alb" {
   description = "Security group for Application Load Balancer"
   vpc_id      = data.aws_vpc.default.id
 
-  # Allow HTTP from NLB
+  # Allow HTTP from VPC (for NLB traffic - NLBs don't use security groups)
   ingress {
-    description     = "HTTP from NLB"
-    from_port       = 80
-    to_port         = 80
-    protocol        = "tcp"
-    security_groups = [aws_security_group.nlb.id]
+    description = "HTTP from VPC (NLB traffic)"
+    from_port   = 80
+    to_port     = 80
+    protocol    = "tcp"
+    cidr_blocks = [data.aws_vpc.default.cidr_block]
   }
 
   # Also allow from allowed CIDR for direct access (optional)
