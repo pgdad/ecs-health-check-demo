@@ -30,6 +30,9 @@ public class AppConfigService {
     private final ObjectMapper objectMapper;
     private final EcsMetadataService ecsMetadataService;
 
+    // Store the latest raw configuration JSON from AppConfig
+    private volatile String rawConfigJson;
+
     @Value("${appconfig.agent.url:http://localhost:2772}")
     private String appConfigAgentUrl;
 
@@ -74,6 +77,9 @@ public class AppConfigService {
 
             if (configJson != null && !configJson.isEmpty()) {
                 log.debug("Received configuration from AppConfig Agent: {}", configJson);
+
+                // Store the raw configuration JSON
+                this.rawConfigJson = configJson;
 
                 // Get current AZ from ECS metadata
                 String currentAz = ecsMetadataService.getAvailabilityZone();
@@ -191,5 +197,15 @@ public class AppConfigService {
                 "responseDelay", appConfigProperties.getResponseDelay(),
                 "lastUpdated", appConfigProperties.getLastUpdated()
         );
+    }
+
+    /**
+     * Get the raw configuration JSON from AppConfig as it was received from the agent.
+     * This returns the complete unprocessed configuration including all AZ-specific configs.
+     *
+     * @return Raw JSON configuration string, or null if not yet fetched
+     */
+    public String getRawConfiguration() {
+        return rawConfigJson;
     }
 }

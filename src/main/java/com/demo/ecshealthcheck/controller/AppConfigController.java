@@ -69,4 +69,20 @@ public class AppConfigController {
         );
         return ResponseEntity.ok(metadata);
     }
+
+    /**
+     * Get the raw configuration JSON from AppConfig.
+     * Returns the complete unprocessed configuration as received from AppConfig Agent,
+     * including all AZ-specific configurations.
+     *
+     * @return Raw JSON configuration string
+     */
+    @GetMapping(value = "/raw", produces = "application/json")
+    public ResponseEntity<String> getRawConfiguration() {
+        String rawConfig = appConfigService.getRawConfiguration();
+        if (rawConfig == null) {
+            return ResponseEntity.ok("{\"error\":\"Configuration not yet loaded\"}");
+        }
+        return ResponseEntity.ok(rawConfig);
+    }
 }
